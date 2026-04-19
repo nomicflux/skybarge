@@ -60,3 +60,9 @@ tests:
     - -with-rtsopts=-N
     dependencies:
     - skybarge
+    - hspec
+    - mtl
+    - containers
+    - network-transport
+    - distributed-process
+    - bytestring
