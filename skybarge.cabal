@@ -26,6 +26,8 @@ source-repository head
 library
   exposed-modules:
       Lib
+      Skybarge.Message
+      Skybarge.NodeTimer
   other-modules:
       Paths_skybarge
   autogen-modules:
