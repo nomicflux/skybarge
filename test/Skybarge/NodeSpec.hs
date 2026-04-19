@@ -1,7 +1,6 @@
 {-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE MultiParamTypeClasses #-}
-{-# LANGUAGE TypeApplications #-}
 module Skybarge.NodeSpec (spec) where
 
 import Control.Concurrent.MVar (newEmptyMVar, putMVar, takeMVar)
@@ -12,7 +11,7 @@ import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import Network.Transport.InMemory (createTransport)
 import Skybarge.Message (Message (..), Term (..))
-import Skybarge.Node (MonadNode (..), SomeNodeState (..))
+import Skybarge.Node (MonadNodeEnv (..), MonadNodeSend (..), SomeNodeState (..))
 import Skybarge.NodeState (NodeState (..), currentTerm, votedFor)
 import Skybarge.NodeTimer (NodeTimer (..))
 import Test.Hspec (Spec, describe, it, runIO, shouldBe)
@@ -26,12 +25,14 @@ record s = TestM (modify (s :))
 runTestM :: TestM a -> [String]
 runTestM m = reverse (execState (unTestM m) [])
 
-instance MonadNode TestM (Message ()) where
+instance MonadNodeEnv TestM where
+  cancelTimer = record "cancelTimer"
+  logInfo _   = record "logInfo"
+
+instance MonadNodeSend TestM (Message ()) where
   sendTo _ _    = record "sendTo"
   broadcast _ _ = record "broadcast"
   setTimer _    = record "setTimer"
-  cancelTimer   = record "cancelTimer"
-  logInfo _     = record "logInfo"
 
 messageTag :: Message () -> String
 messageTag (AppMessage _)      = "app"
@@ -64,15 +65,15 @@ spec = do
       let _ = SomeNodeState (Follower (Term 0) Nothing Nothing) :: SomeNodeState
           _ = SomeNodeState (Leader (Term 0) Map.empty Map.empty) :: SomeNodeState
       True `shouldBe` True
-  describe "MonadNode TestM instance" $
+  describe "MonadNodeSend / MonadNodeEnv TestM instances" $
     it "records calls in order" $ do
       let prog :: TestM ()
           prog = do
             sendTo pid (AppMessage ())
             broadcast [] (AppMessage ())
             setTimer (NodeTimer { duration = 150000, fire = AppMessage () })
-            logInfo @TestM @(Message ()) "hi"
-            cancelTimer @TestM @(Message ())
+            logInfo "hi"
+            cancelTimer
       runTestM prog `shouldBe`
         ["sendTo", "broadcast", "setTimer", "logInfo", "cancelTimer"]
   describe "Message constructors (exhaustiveness)" $

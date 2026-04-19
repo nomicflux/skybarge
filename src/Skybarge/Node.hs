@@ -1,9 +1,9 @@
-{-# LANGUAGE AllowAmbiguousTypes #-}
 {-# LANGUAGE ExistentialQuantification #-}
 {-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE MultiParamTypeClasses #-}
 module Skybarge.Node
-  ( MonadNode (..)
+  ( MonadNodeEnv (..)
+  , MonadNodeSend (..)
   , Node (..)
   , SomeNodeState (..)
   ) where
@@ -12,12 +12,14 @@ import Skybarge.Message (NodeId)
 import Skybarge.NodeState (NodeState)
 import Skybarge.NodeTimer (NodeTimer)
 
-class Monad m => MonadNode m msg where
-  sendTo      :: NodeId -> msg -> m ()
-  broadcast   :: [NodeId] -> msg -> m ()
-  setTimer    :: NodeTimer msg -> m ()
+class Monad m => MonadNodeEnv m where
   cancelTimer :: m ()
   logInfo     :: String -> m ()
+
+class Monad m => MonadNodeSend m msg where
+  sendTo    :: NodeId -> msg -> m ()
+  broadcast :: [NodeId] -> msg -> m ()
+  setTimer  :: NodeTimer msg -> m ()
 
 data SomeNodeState = forall r. SomeNodeState !(NodeState r)
 
