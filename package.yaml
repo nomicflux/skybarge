@@ -63,6 +63,5 @@ tests:
     - hspec
     - mtl
     - containers
-    - network-transport
     - distributed-process
-    - bytestring
+    - network-transport-inmemory

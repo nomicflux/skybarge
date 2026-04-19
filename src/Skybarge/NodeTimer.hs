@@ -5,8 +5,7 @@ module Skybarge.NodeTimer (NodeTimer (..)) where
 import Data.Binary (Binary)
 import GHC.Generics (Generic)
 
-data NodeTimer msg
-  = ElectionTimeout
-  | HeartbeatTimeout
-  | AppTimer !msg
-  deriving (Show, Eq, Generic, Binary)
+data NodeTimer msg = NodeTimer
+  { duration :: !Int
+  , fire     :: !msg
+  } deriving (Show, Eq, Generic, Binary)
