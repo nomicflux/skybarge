@@ -1,9 +1,7 @@
-{-# LANGUAGE DataKinds #-}
-{-# LANGUAGE GADTs #-}
-{-# LANGUAGE KindSignatures #-}
-{-# LANGUAGE StandaloneDeriving #-}
 module Skybarge.NodeState
-  ( Role (..)
+  ( Follower (..)
+  , Candidate (..)
+  , Leader (..)
   , NodeState (..)
   , currentTerm
   , votedFor
@@ -13,19 +11,25 @@ import Data.Map.Strict (Map)
 import Data.Set (Set)
 import Skybarge.Message (LogIndex, NodeId, Term)
 
-data Role = LeaderR | CandidateR | FollowerR
+data Follower  = Follower  !Term !(Maybe NodeId) !(Maybe NodeId)
+  deriving (Show, Eq)
 
-data NodeState (r :: Role) where
-  Follower  :: !Term -> !(Maybe NodeId) -> !(Maybe NodeId) -> NodeState 'FollowerR
-  Candidate :: !Term -> !NodeId -> !(Set NodeId) -> NodeState 'CandidateR
-  Leader    :: !Term -> !(Map NodeId LogIndex) -> !(Map NodeId LogIndex) -> NodeState 'LeaderR
+data Candidate = Candidate !Term !NodeId !(Set NodeId)
+  deriving (Show, Eq)
 
-deriving instance Show (NodeState r)
+data Leader    = Leader    !Term !(Map NodeId LogIndex) !(Map NodeId LogIndex)
+  deriving (Show, Eq)
 
-currentTerm :: NodeState r -> Term
-currentTerm (Follower t _ _)  = t
-currentTerm (Candidate t _ _) = t
-currentTerm (Leader t _ _)    = t
+data NodeState
+  = AsFollower  !Follower
+  | AsCandidate !Candidate
+  | AsLeader    !Leader
+  deriving (Show, Eq)
 
-votedFor :: NodeState 'FollowerR -> Maybe NodeId
+currentTerm :: NodeState -> Term
+currentTerm (AsFollower  (Follower  t _ _)) = t
+currentTerm (AsCandidate (Candidate t _ _)) = t
+currentTerm (AsLeader    (Leader    t _ _)) = t
+
+votedFor :: Follower -> Maybe NodeId
 votedFor (Follower _ v _) = v

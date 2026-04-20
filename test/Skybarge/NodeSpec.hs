@@ -11,8 +11,15 @@ import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import Network.Transport.InMemory (createTransport)
 import Skybarge.Message (Message (..), Term (..))
-import Skybarge.Node (MonadNodeEnv (..), MonadNodeSend (..), SomeNodeState (..))
-import Skybarge.NodeState (NodeState (..), currentTerm, votedFor)
+import Skybarge.Node (MonadNodeEnv (..), MonadNodeSend (..))
+import Skybarge.NodeState
+  ( Candidate (..)
+  , Follower (..)
+  , Leader (..)
+  , NodeState (..)
+  , currentTerm
+  , votedFor
+  )
 import Skybarge.NodeTimer (NodeTimer (..))
 import Test.Hspec (Spec, describe, it, runIO, shouldBe)
 
@@ -52,19 +59,15 @@ obtainPid = do
 spec :: Spec
 spec = do
   pid <- runIO obtainPid
-  describe "NodeState GADT" $ do
+  describe "NodeState" $ do
     it "Follower currentTerm" $
-      currentTerm (Follower (Term 3) Nothing Nothing) `shouldBe` Term 3
+      currentTerm (AsFollower (Follower (Term 3) Nothing Nothing)) `shouldBe` Term 3
     it "Candidate currentTerm" $
-      currentTerm (Candidate (Term 5) pid Set.empty) `shouldBe` Term 5
+      currentTerm (AsCandidate (Candidate (Term 5) pid Set.empty)) `shouldBe` Term 5
     it "Leader currentTerm" $
-      currentTerm (Leader (Term 7) Map.empty Map.empty) `shouldBe` Term 7
+      currentTerm (AsLeader (Leader (Term 7) Map.empty Map.empty)) `shouldBe` Term 7
     it "Follower votedFor" $
       votedFor (Follower (Term 0) Nothing Nothing) `shouldBe` Nothing
-    it "SomeNodeState erases role" $ do
-      let _ = SomeNodeState (Follower (Term 0) Nothing Nothing) :: SomeNodeState
-          _ = SomeNodeState (Leader (Term 0) Map.empty Map.empty) :: SomeNodeState
-      True `shouldBe` True
   describe "MonadNodeSend / MonadNodeEnv TestM instances" $
     it "records calls in order" $ do
       let prog :: TestM ()
