@@ -12,14 +12,7 @@ import qualified Data.Set as Set
 import Network.Transport.InMemory (createTransport)
 import Skybarge.Message (Message (..), Term (..))
 import Skybarge.Node (MonadNodeEnv (..), MonadNodeSend (..))
-import Skybarge.NodeState
-  ( Candidate (..)
-  , Follower (..)
-  , Leader (..)
-  , NodeState (..)
-  , currentTerm
-  , votedFor
-  )
+import Skybarge.NodeState (NodeState (..), currentTerm)
 import Skybarge.NodeTimer (NodeTimer (..))
 import Test.Hspec (Spec, describe, it, runIO, shouldBe)
 
@@ -61,13 +54,11 @@ spec = do
   pid <- runIO obtainPid
   describe "NodeState" $ do
     it "Follower currentTerm" $
-      currentTerm (AsFollower (Follower (Term 3) Nothing Nothing)) `shouldBe` Term 3
+      currentTerm (Follower (Term 3) Nothing Nothing) `shouldBe` Term 3
     it "Candidate currentTerm" $
-      currentTerm (AsCandidate (Candidate (Term 5) pid Set.empty)) `shouldBe` Term 5
+      currentTerm (Candidate (Term 5) pid Set.empty) `shouldBe` Term 5
     it "Leader currentTerm" $
-      currentTerm (AsLeader (Leader (Term 7) Map.empty Map.empty)) `shouldBe` Term 7
-    it "Follower votedFor" $
-      votedFor (Follower (Term 0) Nothing Nothing) `shouldBe` Nothing
+      currentTerm (Leader (Term 7) Map.empty Map.empty) `shouldBe` Term 7
   describe "MonadNodeSend / MonadNodeEnv TestM instances" $
     it "records calls in order" $ do
       let prog :: TestM ()
