@@ -30,6 +30,7 @@ library
       Skybarge.Node
       Skybarge.NodeState
       Skybarge.NodeTimer
+      Skybarge.Runtime
   other-modules:
       Paths_skybarge
   autogen-modules:
@@ -42,6 +43,8 @@ library
     , binary
     , containers
     , distributed-process
+    , network-transport
+    , network-transport-tcp
   default-language: Haskell2010
 
 executable skybarge-exe
@@ -58,6 +61,8 @@ executable skybarge-exe
     , binary
     , containers
     , distributed-process
+    , network-transport
+    , network-transport-tcp
     , skybarge
   default-language: Haskell2010
 
@@ -79,6 +84,8 @@ test-suite skybarge-test
     , distributed-process
     , hspec
     , mtl
+    , network-transport
     , network-transport-inmemory
+    , network-transport-tcp
     , skybarge
   default-language: Haskell2010

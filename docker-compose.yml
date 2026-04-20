@@ -1,0 +1,36 @@
+services:
+  skybarge-0:
+    build: .
+    image: skybarge:dev
+    hostname: skybarge-0
+    environment:
+      SKYBARGE_BIND_HOST: "0.0.0.0"
+      SKYBARGE_BIND_PORT: "9000"
+      SKYBARGE_EXTERNAL_HOSTNAME: "skybarge-0"
+      SKYBARGE_HEARTBEAT_SEC: "1"
+    networks: [skybarge]
+
+  skybarge-1:
+    image: skybarge:dev
+    hostname: skybarge-1
+    environment:
+      SKYBARGE_BIND_HOST: "0.0.0.0"
+      SKYBARGE_BIND_PORT: "9000"
+      SKYBARGE_EXTERNAL_HOSTNAME: "skybarge-1"
+      SKYBARGE_HEARTBEAT_SEC: "1"
+    networks: [skybarge]
+    depends_on: [skybarge-0]
+
+  skybarge-2:
+    image: skybarge:dev
+    hostname: skybarge-2
+    environment:
+      SKYBARGE_BIND_HOST: "0.0.0.0"
+      SKYBARGE_BIND_PORT: "9000"
+      SKYBARGE_EXTERNAL_HOSTNAME: "skybarge-2"
+      SKYBARGE_HEARTBEAT_SEC: "1"
+    networks: [skybarge]
+    depends_on: [skybarge-0]
+
+networks:
+  skybarge:

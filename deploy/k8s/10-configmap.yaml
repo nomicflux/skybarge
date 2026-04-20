@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: skybarge-config
+  namespace: skybarge
+data:
+  SKYBARGE_BIND_HOST: "0.0.0.0"
+  SKYBARGE_BIND_PORT: "9000"
+  SKYBARGE_HEARTBEAT_SEC: "1"

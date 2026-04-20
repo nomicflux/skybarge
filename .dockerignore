@@ -1,0 +1,9 @@
+.stack-work/
+.git/
+.claude/
+dist/
+dist-newstyle/
+*.cabal
+docker-compose.yml
+Dockerfile
+deploy/

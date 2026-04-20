@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: skybarge
+  namespace: skybarge
+  labels:
+    app: skybarge
+spec:
+  serviceName: skybarge
+  replicas: 3
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: skybarge
+  template:
+    metadata:
+      labels:
+        app: skybarge
+    spec:
+      containers:
+        - name: skybarge
+          image: skybarge:dev
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: cloudhaskell
+              containerPort: 9000
+          envFrom:
+            - configMapRef:
+                name: skybarge-config
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              export SKYBARGE_EXTERNAL_HOSTNAME="${POD_NAME}.skybarge.${POD_NAMESPACE}.svc.cluster.local"
+              exec /usr/local/bin/skybarge-exe
